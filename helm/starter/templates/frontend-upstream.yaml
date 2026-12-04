@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-frontend-upstream
+data:
+  backend-upstream.conf: |
+    upstream spring_backend {
+        # A ClusterIP Service keeps its address as backend Pods are replaced.
+        server {{ .Release.Name }}-backend:8080;
+    }

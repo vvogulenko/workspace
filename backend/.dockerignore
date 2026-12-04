@@ -1,0 +1,6 @@
+# Build from sources. Keep generated output and local credentials outside the context.
+target
+.env
+.env.*
+# Keep local TLS material outside the build context.
+**/.tls

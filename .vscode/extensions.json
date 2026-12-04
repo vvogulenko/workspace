@@ -1,0 +1,30 @@
+/*
+ * recommendations lists optional extensions for this workspace.
+ * editorconfig.editorconfig applies shared whitespace rules in the editor.
+ * streetsidesoftware.code-spell-checker checks spelling with the workspace dictionary.
+ * streetsidesoftware.code-spell-checker-russian provides Russian spelling support.
+ * angular.ng-template provides Angular language services and template diagnostics.
+ * esbenp.prettier-vscode formats supported files using the project configuration.
+ * vscjava.vscode-java-pack provides Java language, test, debug and Maven tools.
+ * vmware.vscode-boot-dev-pack adds Spring Boot tooling.
+ * ms-azuretools.vscode-containers provides container and Compose tooling.
+ * ms-kubernetes-tools.vscode-kubernetes-tools recognizes Helm templates.
+ * redhat.vscode-yaml provides YAML validation and schema support.
+ * github.vscode-github-actions provides workflow editing and validation.
+ */
+
+{
+  "recommendations": [
+    "editorconfig.editorconfig",
+    "streetsidesoftware.code-spell-checker",
+    "streetsidesoftware.code-spell-checker-russian",
+    "angular.ng-template",
+    "esbenp.prettier-vscode",
+    "vscjava.vscode-java-pack",
+    "vmware.vscode-boot-dev-pack",
+    "ms-azuretools.vscode-containers",
+    "ms-kubernetes-tools.vscode-kubernetes-tools",
+    "redhat.vscode-yaml",
+    "github.vscode-github-actions"
+  ]
+}

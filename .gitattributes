@@ -1,0 +1,24 @@
+# The * rule auto-detects text, normalizes it in Git, and checks it out with LF.
+# *.cmd and *.bat force text normalization and check out with CRLF.
+# The binary rules disable text conversion, textual diffs, and text merges.
+# *.jar preserves Java archives.
+# *.zip preserves ZIP archives.
+# *.png, *.jpg, *.jpeg, *.gif, *.ico and *.webp preserve raster images and icons.
+# *.woff and *.woff2 preserve font files. *.pdf preserves PDF documents.
+
+* text=auto eol=lf
+
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+*.jar binary
+*.zip binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.pdf binary

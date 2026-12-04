@@ -1,0 +1,43 @@
+# The default application images are built and loaded by the local kind guide.
+frontend:
+  image: starter-frontend:kind
+  resources:
+    requests:
+      cpu: 25m
+      memory: 32Mi
+    limits:
+      cpu: 250m
+      memory: 128Mi
+
+backend:
+  image: starter-backend:kind
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: '1'
+      memory: 768Mi
+
+postgres:
+  # An alternate image must support the same data path and UID/GID.
+  image: postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+  database: starter
+  bootstrapUser: starter
+  appUser: starter_app
+  migrationUser: starter_migrator
+  # The existing Secret supplies the three POSTGRES_*_PASSWORD keys.
+  secretName: starter-db
+  # Pass the shared script with --set-file postgres.initScript=backend/postgres-roles.sh.
+  initScript: ''
+  # Storage requested when the PostgreSQL claim is first created.
+  storageSize: 1Gi
+  # An empty value uses the cluster's default StorageClass.
+  storageClassName: ''
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: '1'
+      memory: 512Mi

@@ -1,0 +1,27 @@
+# root stops EditorConfig lookup at the repository root.
+# [*] sets defaults for all files. charset selects UTF-8 without a BOM.
+# end_of_line selects LF, and insert_final_newline ends the last line with a newline.
+# trim_trailing_whitespace removes accidental spaces at the ends of lines.
+# indent_style selects spaces, and indent_size sets two spaces per indentation level.
+# [*.{md,markdown}] preserves trailing spaces used for Markdown hard line breaks.
+# [*.{cmd,bat}] selects CRLF for Windows command scripts.
+# [*.kt] uses the four-space indentation convention for Kotlin.
+
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+[*.{md,markdown}]
+trim_trailing_whitespace = false
+
+[*.{cmd,bat}]
+end_of_line = crlf
+
+[*.kt]
+indent_size = 4

@@ -1,0 +1,6 @@
+# Preserve the pinned upstream Angular skill verbatim.
+.agents/skills/angular-developer/SKILL.md
+.agents/skills/angular-developer/references/
+
+# Helm renders Go templates into YAML. Use helm lint to validate the chart.
+helm/*/templates/

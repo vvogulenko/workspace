@@ -1,0 +1,23 @@
+/*
+ * cspell.json sets the workspace spelling languages and dictionary.
+ * Prettier formats the selected languages with the repository's configuration.
+ * Java automatically synchronizes its classpath when the POM changes.
+ */
+{
+  "files.encoding": "utf8",
+  "files.eol": "\n",
+  "files.insertFinalNewline": true,
+  "prettier.requireConfig": true,
+  "[javascript][javascriptreact][typescript][typescriptreact][html][scss][css][json][jsonc][yaml][markdown]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true
+  },
+  "search.exclude": {
+    "**/node_modules": true,
+    "frontend/.angular/cache": true,
+    "frontend/dist": true,
+    "backend/target": true
+  },
+  "java.configuration.updateBuildConfiguration": "automatic",
+  "java.compile.nullAnalysis.mode": "automatic"
+}

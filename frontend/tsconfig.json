@@ -1,0 +1,50 @@
+/*
+ * strict enables the TypeScript strict family, including strict null checks.
+ * noImplicitOverride requires explicit overrides and noImplicitReturns checks all return paths.
+ * noFallthroughCasesInSwitch prevents accidental switch fallthrough.
+ * noPropertyAccessFromIndexSignature distinguishes known fields from dynamic keys.
+ * noUncheckedIndexedAccess models potentially absent entries.
+ * exactOptionalPropertyTypes distinguishes an omitted property from explicit undefined.
+ * noUnusedLocals and noUnusedParameters reject unused declarations and parameters.
+ * isolatedModules checks compatibility with per-file transpilation.
+ * experimentalDecorators enables Angular's decorator syntax and importHelpers uses tslib.
+ * target sets the JavaScript baseline and module preserves imports for the bundler.
+ * enableI18nLegacyMessageIdFormat selects current Angular i18n message IDs.
+ * strictInjectionParameters checks that constructor injection can resolve a token.
+ * strictInputAccessModifiers and strictTemplates validate Angular template bindings.
+ * unusedStandaloneImports rejects standalone imports that templates never consume.
+ * types limits ambient global declarations. include selects the Angular application sources.
+ * exclude keeps unit test entry points out of the application build.
+ */
+{
+  "compilerOptions": {
+    "strict": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "isolatedModules": true,
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "target": "ES2022",
+    "module": "preserve",
+    "types": []
+  },
+  "angularCompilerOptions": {
+    "enableI18nLegacyMessageIdFormat": false,
+    "strictInjectionParameters": true,
+    "strictInputAccessModifiers": true,
+    "strictTemplates": true,
+    "extendedDiagnostics": {
+      "checks": {
+        "unusedStandaloneImports": "error"
+      }
+    }
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["src/**/*.spec.ts", "src/**/*.test.ts"]
+}

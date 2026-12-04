@@ -1,0 +1,9 @@
+# Keep dependencies, generated output and local configuration out of the build context.
+node_modules
+.angular
+dist
+coverage
+.env
+.env.*
+# Keep local certificates and private keys outside the build context.
+**/.tls

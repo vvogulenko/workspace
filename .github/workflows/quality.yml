@@ -1,0 +1,120 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # Keep the name used by existing branch rules.
+    name: Quality Gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Restore Maven dependencies
+        id: maven-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/maven-repository
+          key: maven-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('backend/Dockerfile') }}-${{ hashFiles('backend/pom.xml', 'backend/.mvn/**') }}
+          restore-keys: |
+            maven-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('backend/Dockerfile') }}-
+      - name: Verify the backend and build its JAR
+        shell: bash
+        env:
+          MAVEN_REPOSITORY: ${{ runner.temp }}/maven-repository
+          MAVEN_CACHE_HIT: ${{ steps.maven-cache.outputs.cache-hit }}
+        run: |
+          mkdir -p "$MAVEN_REPOSITORY"
+          docker build --target maven -t starter-maven backend
+
+          # An exact cache was populated by a successful run of the full verify lifecycle.
+          maven_args=()
+          if [[ "$MAVEN_CACHE_HIT" == 'true' ]]; then
+            maven_args+=(--offline)
+          fi
+
+          docker run --rm --user "$(id -u):$(id -g)" \
+            --env MAVEN_CONFIG=/tmp \
+            --mount "type=bind,source=$MAVEN_REPOSITORY,target=/maven-repository" \
+            --mount "type=bind,source=$PWD/backend,target=/app" --workdir /app \
+            starter-maven mvn -B -ntp -Duser.home=/tmp -Dmaven.repo.local=/maven-repository \
+            "${maven_args[@]}" verify
+      - name: Save Maven dependencies
+        if: steps.maven-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/maven-repository
+          key: ${{ steps.maven-cache.outputs.cache-primary-key }}
+      - name: Package the verified backend JAR
+        run: docker build --build-context jar=./backend/target -t "starter-backend:$GITHUB_SHA" backend
+      - name: Test and build the frontend
+        run: docker build --build-arg RUN_TESTS=true -t "starter-frontend:$GITHUB_SHA" frontend
+      - uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903 # v6.0.0
+        with:
+          node-version-file: frontend/package.json
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+      - name: Install Playwright and Chromium
+        run: |
+          npm --prefix e2e ci
+          npm --prefix e2e run typecheck
+          npm --prefix e2e run install:browsers -- --with-deps --only-shell
+      - name: Run Playwright over HTTPS against the built images
+        shell: bash
+        env:
+          COMPOSE_DISABLE_ENV_FILE: '1'
+          STARTER_PROJECT_NAME: starter-e2e-${{ github.run_id }}-${{ github.run_attempt }}
+          STARTER_BACKEND_IMAGE: starter-backend:${{ github.sha }}
+          STARTER_FRONTEND_IMAGE: starter-frontend:${{ github.sha }}
+        run: |
+          POSTGRES_PASSWORD="$(openssl rand -hex 24)"
+          POSTGRES_APP_PASSWORD="$(openssl rand -hex 24)"
+          POSTGRES_MIGRATION_PASSWORD="$(openssl rand -hex 24)"
+          export POSTGRES_PASSWORD POSTGRES_APP_PASSWORD POSTGRES_MIGRATION_PASSWORD
+          tls_dir="$(mktemp -d "$RUNNER_TEMP/starter-tls.XXXXXX")"
+          export STARTER_TLS_DIR="$tls_dir"
+          trap 'docker compose down --volumes; rm -rf -- "$tls_dir"' EXIT
+
+          # Generate a short-lived CA and trust it in Chromium's Linux NSS store.
+          openssl req -x509 -newkey rsa:2048 -noenc -days 1 -subj '/CN=Starter CI CA' \
+            -addext 'basicConstraints=critical,CA:TRUE,pathlen:0' \
+            -addext 'keyUsage=critical,keyCertSign,cRLSign' \
+            -keyout "$tls_dir/ca-key.pem" -out "$tls_dir/ca.pem"
+          openssl req -new -newkey rsa:2048 -noenc -subj '/CN=localhost' \
+            -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1,IP:::1' \
+            -addext 'extendedKeyUsage=serverAuth' -keyout "$tls_dir/localhost-key.pem" |
+            openssl x509 -req -days 1 -copy_extensions copy -CA "$tls_dir/ca.pem" \
+              -CAkey "$tls_dir/ca-key.pem" -out "$tls_dir/localhost.pem"
+          rm -f -- "$tls_dir/ca-key.pem"
+          # The unprivileged Nginx image runs with group 101.
+          sudo chgrp 101 "$tls_dir/localhost-key.pem"
+          chmod 640 "$tls_dir/localhost-key.pem"
+
+          if ! command -v certutil >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends libnss3-tools
+          fi
+          nss_db="$HOME/.pki/nssdb"
+          mkdir -p "$nss_db"
+          if [[ ! -f "$nss_db/cert9.db" ]]; then
+            certutil -N --empty-password -d "sql:$nss_db"
+          fi
+          certutil -A -d "sql:$nss_db" -n 'Starter CI CA' -t 'C,,' -i "$tls_dir/ca.pem"
+
+          docker compose up --no-build -d --wait
+          npm --prefix e2e test -- --reporter=github,list
+      - name: Save the Docker images
+        run: |
+          docker image save -o starter-images.tar "starter-backend:$GITHUB_SHA" "starter-frontend:$GITHUB_SHA"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: starter-images-${{ github.sha }}
+          path: starter-images.tar
+          if-no-files-found: error

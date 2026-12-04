@@ -1,0 +1,9 @@
+/*
+ * Use the application compiler options, then include test entry points.
+ * Tests import Vitest APIs directly.
+ */
+{
+  "extends": "./tsconfig.json",
+  "include": ["src/**/*.spec.ts", "src/**/*.test.ts", "src/**/*.d.ts"],
+  "exclude": []
+}

@@ -1,0 +1,19 @@
+# Dependencies, generated files, and local credentials.
+node_modules/
+/frontend/.angular/cache/
+/frontend/dist/
+/frontend/coverage/
+/backend/target/
+/e2e/playwright-report/
+/e2e/test-results/
+.env
+.env.*
+!.env.example
+.tls/
+starter-images.tar
+
+# Local logs and OS files.
+/debug.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
