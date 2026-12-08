@@ -1,11 +1,20 @@
+:root {
+  --workspace-background: #f5f7f9;
+  --workspace-surface: #fff;
+  --workspace-text: #0f172a;
+  --workspace-muted: #64748b;
+  --workspace-border: #dbe3ef;
+  --workspace-accent: #4f46e5;
+  --workspace-nav: #1d2737;
+  --workspace-on-nav: #fff;
+}
+
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
+  font-family: Inter, system-ui, sans-serif;
   line-height: 1.5;
 }
 
-main {
-  max-inline-size: 70ch;
-  margin-inline: auto;
-  padding: 2rem 1rem;
+button {
+  font: inherit;
 }

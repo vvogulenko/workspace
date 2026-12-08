@@ -7,5 +7,16 @@ Keep the template reusable and free of business entities, auth, feature stores, 
 ## Agent skills and documentation
 
 - Write comments and README files in English.
-- Invoke a repository skill only when the developer explicitly selects it. Keep requested analysis and audits read-only.
-- Apply Angular guidance for the installed version and within the requested scope.
+- For every Angular task, check the project's Angular version in `frontend/package.json`, then read and apply the [Angular Developer Guidelines](.agents/skills/angular-developer/SKILL.md) and the references relevant to the task. Apply the guidance for the installed version and within the requested scope.
+- Invoke other repository skills only when the developer explicitly selects them.
+- Keep requested analysis and audits read-only.
+
+## Frontend routing
+
+- Lazy-load routed components with `loadComponent`, including components on the default route. Use `loadChildren` when loading a feature's own route configuration.
+- Load `WorkspaceLayout` eagerly as the shared application shell. Keep its child routes lazy-loaded.
+
+## Frontend styles
+
+- Use BEM (`block__element--modifier`) by default for CSS class names.
+- In SCSS files, nest BEM elements and modifiers under their parent selectors using `&`, for example `&__sidebar` and `&--collapsed` inside `.workspace-layout`.

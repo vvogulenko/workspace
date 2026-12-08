@@ -25,6 +25,7 @@
             "outputPath": "dist/app",
             "tsConfig": "tsconfig.json",
             "inlineStyleLanguage": "scss",
+            "assets": [{ "glob": "**/*", "input": "public", "output": "/" }],
             "styles": ["src/styles.scss"]
           },
           "configurations": {

@@ -1,0 +1,51 @@
+<div class="dashboard__page-heading">
+  <div>
+    <h1>Dashboard</h1>
+    <p>Here is what is happening across your workspace.</p>
+  </div>
+  <div class="dashboard__filters">
+    <button type="button" disabled>
+      Last 8 weeks
+      <svg class="dashboard__filter-icon" aria-hidden="true">
+        <use href="workspace/icons.svg#chevron-down" />
+      </svg>
+    </button>
+    <button type="button" disabled>
+      All projects
+      <svg class="dashboard__filter-icon" aria-hidden="true">
+        <use href="workspace/icons.svg#chevron-down" />
+      </svg>
+    </button>
+  </div>
+</div>
+
+<dl class="dashboard__metrics">
+  @for (metric of metrics; track metric) {
+    <div class="dashboard__card dashboard__metric">
+      <dt>{{ metric }}</dt>
+      <dd><span aria-label="No data">—</span></dd>
+    </div>
+  }
+</dl>
+
+<div class="dashboard__widgets">
+  <section class="dashboard__card dashboard__widget dashboard__widget--chart">
+    <h2>Task completion</h2>
+    <p>Completed tasks by week</p>
+    <p class="dashboard__empty">No completed tasks to show.</p>
+  </section>
+  <section class="dashboard__card dashboard__widget dashboard__widget--chart">
+    <h2>Tasks by status</h2>
+    <p>Current distribution</p>
+    <p class="dashboard__empty">No tasks to show.</p>
+  </section>
+  <section class="dashboard__card dashboard__widget">
+    <h2>Team workload</h2>
+    <p>Open tasks by assignee</p>
+    <p class="dashboard__empty">No assignments to show.</p>
+  </section>
+  <section class="dashboard__card dashboard__widget">
+    <h2>Recent activity</h2>
+    <p class="dashboard__empty">No recent activity.</p>
+  </section>
+</div>

@@ -15,6 +15,16 @@ npm.cmd --prefix frontend start
 
 Open [https://localhost:4200](https://localhost:4200/). The dev server forwards `/api` to the stack over HTTPS and uses Node's system CA trust. If you change `FRONTEND_PORT`, update the port in [proxy.conf.json](proxy.conf.json).
 
+### Preview the UI over HTTP
+
+Run Angular with live reload for frontend-only work.
+
+```powershell
+npm.cmd --prefix frontend run start:http
+```
+
+Open [http://localhost:4200](http://localhost:4200/). This mode needs no localhost certificate and disables the API proxy.
+
 ## Test and build
 
 ```powershell

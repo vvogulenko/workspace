@@ -21,6 +21,7 @@
   },
   "scripts": {
     "start": "node --use-system-ca ./node_modules/@angular/cli/bin/ng.js serve",
+    "start:http": "ng serve --ssl=false --proxy-config=",
     "build": "ng build",
     "test": "ng test --watch=false"
   },

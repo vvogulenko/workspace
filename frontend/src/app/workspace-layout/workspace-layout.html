@@ -1,0 +1,61 @@
+<div class="workspace-layout" [class.workspace-layout--collapsed]="collapsed()">
+  <aside class="workspace-layout__sidebar" id="workspace-sidebar">
+    <div>
+      <div class="workspace-layout__brand">
+        <span class="workspace-layout__brand-mark" aria-hidden="true">W</span>
+        <span class="workspace-layout__sidebar-label">Workspace</span>
+      </div>
+      <nav class="workspace-layout__navigation" aria-label="Workspace">
+        <a
+          class="workspace-layout__nav-item"
+          routerLink="/dashboard"
+          routerLinkActive="workspace-layout__nav-item--active"
+          ariaCurrentWhenActive="page"
+          aria-label="Dashboard"
+          title="Dashboard"
+        >
+          <svg class="workspace-layout__icon" aria-hidden="true">
+            <use href="workspace/icons.svg#dashboard" />
+          </svg>
+          <span class="workspace-layout__sidebar-label">Dashboard</span>
+        </a>
+        @for (section of upcomingSections; track section.label) {
+          <span class="workspace-layout__nav-item" aria-disabled="true" [title]="section.label">
+            <svg class="workspace-layout__icon" aria-hidden="true">
+              <use [attr.href]="'workspace/icons.svg#' + section.icon" />
+            </svg>
+            <span class="workspace-layout__sidebar-label">{{ section.label }}</span>
+          </span>
+        }
+      </nav>
+    </div>
+  </aside>
+
+  <div class="workspace-layout__content">
+    <header class="workspace-layout__topbar">
+      <div class="workspace-layout__page-location">
+        <button
+          type="button"
+          class="workspace-layout__sidebar-toggle"
+          aria-controls="workspace-sidebar"
+          [attr.aria-expanded]="!collapsed()"
+          [attr.aria-label]="collapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
+          (click)="toggleSidebar()"
+        >
+          <svg class="workspace-layout__icon" aria-hidden="true">
+            <use href="workspace/icons.svg#panel-left" />
+          </svg>
+        </button>
+        <span class="workspace-layout__breadcrumb">Workspace / Dashboard</span>
+      </div>
+      <button type="button" class="workspace-layout__search" disabled>
+        Search anything…<span aria-hidden="true">⌄</span>
+      </button>
+      <span class="workspace-layout__notifications">Notifications</span>
+    </header>
+
+    <main>
+      <router-outlet />
+    </main>
+  </div>
+</div>

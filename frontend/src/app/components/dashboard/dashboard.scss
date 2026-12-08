@@ -1,0 +1,151 @@
+:host {
+  display: grid;
+  gap: 20px;
+  padding: 12px 24px 24px;
+}
+
+h1,
+h2,
+p,
+dl,
+dd {
+  margin: 0;
+}
+
+h1,
+h2,
+dd {
+  font-weight: 600;
+}
+
+h1 {
+  margin-block-end: 6px;
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+h2 {
+  font-size: 18px;
+}
+
+dt {
+  color: var(--workspace-muted);
+}
+
+.dashboard {
+  &__page-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    min-block-size: 61px;
+  }
+
+  &__page-heading p,
+  &__widget p,
+  &__filter-icon {
+    color: var(--workspace-muted);
+  }
+
+  &__page-heading p {
+    font-size: 14px;
+  }
+
+  &__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  &__filters button {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-block-size: 40px;
+    padding-inline: 12px;
+    border: 1px solid var(--workspace-border);
+    border-radius: 10px;
+    background: var(--workspace-surface);
+    color: inherit;
+    font-size: 13px;
+  }
+
+  &__filter-icon {
+    flex: none;
+    inline-size: 12px;
+    block-size: 12px;
+  }
+
+  &__metrics,
+  &__widgets {
+    display: grid;
+    gap: 16px;
+  }
+
+  &__metrics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  &__widgets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 20px;
+  }
+
+  &__card {
+    box-sizing: border-box;
+    padding: 16px;
+    border-radius: 12px;
+    background: var(--workspace-surface);
+  }
+
+  &__metric {
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    min-block-size: 112px;
+    font-size: 13px;
+  }
+
+  &__metric dd {
+    font-size: 30px;
+    line-height: 1.2;
+  }
+
+  &__widget {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-block-size: 224px;
+    font-size: 12px;
+  }
+
+  &__widget--chart {
+    min-block-size: 240px;
+  }
+
+  &__empty {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    text-align: center;
+  }
+
+  @media (max-width: 64rem) {
+    &__metrics {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 42rem) {
+    &__widgets {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+
+@media (max-width: 42rem) {
+  :host {
+    padding-inline: 16px;
+  }
+}
