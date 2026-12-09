@@ -25,6 +25,12 @@ npm.cmd --prefix frontend run start:http
 
 Open [http://localhost:4200](http://localhost:4200/). This mode needs no localhost certificate and disables the API proxy.
 
+## Authentication state
+
+`AuthSessionStore` keeps the current user in memory as `AuthenticatedUser | null`. The `isAuthenticated` signal derives from whether a user is present. The route guard checks the session through `GET /api/v1/auth/user`. Use `setUser(user)` after the server confirms the session and `setUser(null)` to clear it.
+
+Keep request progress and errors in the session-check flow. A missing user in the store can also mean the initial check has yet to finish, so the route guard must wait for the server's response.
+
 ## Test and build
 
 ```powershell

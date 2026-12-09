@@ -11,6 +11,10 @@ docker compose logs -f backend
 
 Put database changes in a new numbered [Flyway migration](src/main/resources/db/migration/). Spring applies migrations at startup.
 
+## Current user endpoint
+
+Implement `GET /api/v1/auth/user` as the current-user endpoint for Workspace. Return `200 OK` with `id`, `email`, `fullName`, `role`, and nullable `avatarUrl` for a valid session, or `401 Unauthorized` when there is no valid session. Set `Cache-Control: no-store`. This path supersedes `/api/v1/auth/me` in the Workspace v0.27 documentation archive.
+
 ## Run checks locally
 
 Install JDK **25** and Maven **3.9.16**. Run the commands from the repository root.

@@ -1,11 +1,18 @@
 import type { Routes } from '@angular/router';
-import { WorkspaceLayout } from './workspace-layout/workspace-layout';
+import { isAuthenticated } from './auth/auth.guard';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
   {
+    path: 'login',
+    loadComponent: () => import('./auth/login/login.component').then((m) => m.LoginComponent),
+    title: 'Login',
+  },
+  {
     path: '',
-    component: WorkspaceLayout,
+    loadComponent: () =>
+      import('./workspace-layout/workspace-layout').then((m) => m.WorkspaceLayout),
+    canActivate: [isAuthenticated],
     children: [
       {
         path: 'dashboard',
