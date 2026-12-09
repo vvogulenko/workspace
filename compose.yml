@@ -1,5 +1,5 @@
 # Keep the same project name when reusing an existing PostgreSQL volume.
-name: ${WORKSPACE_PROJECT_NAME:-${STARTER_PROJECT_NAME:?Set WORKSPACE_PROJECT_NAME in .env}}-full
+name: ${WORKSPACE_PROJECT_NAME:-${STARTER_PROJECT_NAME:-workspace}}-full
 
 services:
   postgres:

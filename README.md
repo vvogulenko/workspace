@@ -8,7 +8,7 @@ Install Git and Docker with Compose. On Windows, use Docker Desktop with Linux c
 
 1. Clone the Workspace repository.
 2. Run `Copy-Item .env.example .env` from the repository root. On Linux, use `cp .env.example .env`.
-3. Give `WORKSPACE_PROJECT_NAME` a unique value and set three distinct PostgreSQL passwords in `.env`.
+3. Set three distinct PostgreSQL passwords in `.env`. Give `WORKSPACE_PROJECT_NAME` a unique value if you run multiple checkouts. The default is `workspace`.
 4. [Set up a localhost certificate](#local-https).
 5. Start the stack.
 
