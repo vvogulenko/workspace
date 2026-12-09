@@ -8,6 +8,66 @@ import { routes } from './app.routes';
 import { AuthSessionStore } from './auth/store/auth-session.store';
 
 describe('Workspace routes', () => {
+  it('registers from the public sign-up route and returns to sign-in without a session', async () => {
+    TestBed.configureTestingModule({
+      providers: [provideRouter(routes), provideHttpClient(), provideHttpClientTesting()],
+    });
+    const http = TestBed.inject(HttpTestingController);
+    const harness = await RouterTestingHarness.create('/login');
+    const signUp =
+      harness.routeNativeElement?.querySelector<HTMLAnchorElement>('a[href="/register"]');
+    expect(signUp?.textContent?.trim()).toBe('Sign up');
+
+    await harness.navigateByUrl('/register');
+    const form = harness.routeNativeElement?.querySelector('form');
+    expect(form).toBeTruthy();
+    const details = {
+      fullName: 'Alex Morgan',
+      email: 'alex@example.test',
+      password: 'example-password',
+    };
+    const fields = [
+      ['register-name', details.fullName],
+      ['register-email', details.email],
+      ['register-password', details.password],
+    ] as const;
+    for (const [id, value] of fields) {
+      const input = form!.querySelector<HTMLInputElement>(`#${id}`)!;
+      input.value = value;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    const submit = () => form!.dispatchEvent(new Event('submit', { cancelable: true }));
+    const register = () => {
+      http.expectOne({ method: 'GET', url: '/api/v1/auth/csrf' }).flush(null, {
+        status: 204,
+        statusText: 'No Content',
+      });
+      const request = http.expectOne({ method: 'POST', url: '/api/v1/auth/register' });
+      expect(request.request.body).toEqual(details);
+      return request;
+    };
+
+    submit();
+    register().flush(null, { status: 409, statusText: 'Conflict' });
+    await harness.fixture.whenStable();
+    expect(form?.querySelector('[role="alert"]')?.textContent).toContain('already exists');
+
+    submit();
+    register().flush(
+      {
+        fullName: details.fullName,
+        email: details.email,
+        id: '550e8400-e29b-41d4-a716-446655440000',
+        role: 'EMPLOYEE',
+        avatarUrl: null,
+      },
+      { status: 201, statusText: 'Created' },
+    );
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/login'));
+    expect(TestBed.inject(AuthSessionStore).user()).toBeNull();
+    http.verify();
+  });
+
   it.each(['/', '/dashboard'])('opens the dashboard inside the workspace from %s', async (url) => {
     TestBed.configureTestingModule({
       providers: [provideRouter(routes), provideHttpClient(), provideHttpClientTesting()],

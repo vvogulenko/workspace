@@ -7,7 +7,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "angular-spring-starter": {
+    "workspace-frontend": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -62,10 +62,10 @@
           },
           "configurations": {
             "production": {
-              "buildTarget": "angular-spring-starter:build:production"
+              "buildTarget": "workspace-frontend:build:production"
             },
             "development": {
-              "buildTarget": "angular-spring-starter:build:development",
+              "buildTarget": "workspace-frontend:build:development",
               "proxyConfig": "proxy.conf.json"
             }
           },

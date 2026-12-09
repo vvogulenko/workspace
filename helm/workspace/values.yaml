@@ -1,6 +1,6 @@
 # The default application images are built and loaded by the local kind guide.
 frontend:
-  image: starter-frontend:kind
+  image: workspace-frontend:kind
   resources:
     requests:
       cpu: 25m
@@ -10,7 +10,7 @@ frontend:
       memory: 128Mi
 
 backend:
-  image: starter-backend:kind
+  image: workspace-backend:kind
   resources:
     requests:
       cpu: 100m
@@ -22,12 +22,12 @@ backend:
 postgres:
   # An alternate image must support the same data path and UID/GID.
   image: postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
-  database: starter
-  bootstrapUser: starter
-  appUser: starter_app
-  migrationUser: starter_migrator
+  database: workspace
+  bootstrapUser: workspace
+  appUser: workspace_app
+  migrationUser: workspace_migrator
   # The existing Secret supplies the three POSTGRES_*_PASSWORD keys.
-  secretName: starter-db
+  secretName: workspace-db
   # Pass the shared script with --set-file postgres.initScript=backend/postgres-roles.sh.
   initScript: ''
   # Storage requested when the PostgreSQL claim is first created.

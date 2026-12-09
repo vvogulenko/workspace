@@ -1,4 +1,4 @@
-package com.example.starter;
+package com.workspace;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -25,7 +25,7 @@ class PostgresMigrationPlaceholdersTest {
 
           @Override
           public String getJdbcUrl() {
-            return "jdbc:postgresql://localhost/starter";
+            return "jdbc:postgresql://localhost/workspace";
           }
         };
     var configuration = new FluentConfiguration().placeholders(Map.of("schema", "public"));

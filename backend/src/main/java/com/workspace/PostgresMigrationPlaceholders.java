@@ -1,4 +1,4 @@
-package com.example.starter;
+package com.workspace;
 
 import java.util.HashMap;
 import org.flywaydb.core.api.configuration.FluentConfiguration;

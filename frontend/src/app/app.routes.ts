@@ -9,6 +9,12 @@ export const routes: Routes = [
     title: 'Login',
   },
   {
+    path: 'register',
+    loadComponent: () =>
+      import('./auth/register/register.components').then((m) => m.RegisterComponent),
+    title: 'Sign up',
+  },
+  {
     path: '',
     loadComponent: () =>
       import('./workspace-layout/workspace-layout').then((m) => m.WorkspaceLayout),

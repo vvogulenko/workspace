@@ -11,6 +11,7 @@ node_modules/
 !.env.example
 .tls/
 starter-images.tar
+workspace-images.tar
 
 # Local logs and OS files.
 /debug.log

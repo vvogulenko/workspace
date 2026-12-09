@@ -1,5 +1,0 @@
-apiVersion: v2
-name: angular-spring-starter
-description: Angular, Spring Boot, and PostgreSQL starter stack
-type: application
-version: 0.1.0

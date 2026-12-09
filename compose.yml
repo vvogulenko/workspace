@@ -1,22 +1,22 @@
-# Retain the project and volume names used by the previous full stack.
-name: ${STARTER_PROJECT_NAME:?Set STARTER_PROJECT_NAME in .env}-full
+# Keep the same project name when reusing an existing PostgreSQL volume.
+name: ${WORKSPACE_PROJECT_NAME:-${STARTER_PROJECT_NAME:?Set WORKSPACE_PROJECT_NAME in .env}}-full
 
 services:
   postgres:
     image: postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-starter}
-      POSTGRES_USER: ${POSTGRES_USER:-starter}
+      POSTGRES_DB: ${POSTGRES_DB:-workspace}
+      POSTGRES_USER: ${POSTGRES_USER:-workspace}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
-      POSTGRES_APP_USER: ${POSTGRES_APP_USER:-starter_app}
+      POSTGRES_APP_USER: ${POSTGRES_APP_USER:-workspace_app}
       POSTGRES_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:?Set POSTGRES_APP_PASSWORD in .env}
-      POSTGRES_MIGRATION_USER: ${POSTGRES_MIGRATION_USER:-starter_migrator}
+      POSTGRES_MIGRATION_USER: ${POSTGRES_MIGRATION_USER:-workspace_migrator}
       POSTGRES_MIGRATION_PASSWORD: ${POSTGRES_MIGRATION_PASSWORD:?Set POSTGRES_MIGRATION_PASSWORD in .env}
     volumes:
       - postgres-data:/var/lib/postgresql
       - type: bind
         source: ./backend/postgres-roles.sh
-        target: /docker-entrypoint-initdb.d/10-starter-roles.sh
+        target: /docker-entrypoint-initdb.d/10-workspace-roles.sh
         read_only: true
         bind:
           create_host_path: false
@@ -29,13 +29,15 @@ services:
     networks: [database]
 
   backend:
-    image: ${STARTER_BACKEND_IMAGE:-${COMPOSE_PROJECT_NAME}-backend:local}
+    image: ${WORKSPACE_BACKEND_IMAGE:-${STARTER_BACKEND_IMAGE:-${COMPOSE_PROJECT_NAME}-backend:local}}
     build: ./backend
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-starter}
-      POSTGRES_APP_USER: ${POSTGRES_APP_USER:-starter_app}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-workspace}
+      WORKSPACE_ADMIN_EMAIL: ${WORKSPACE_ADMIN_EMAIL:-}
+      WORKSPACE_ADMIN_PASSWORD: ${WORKSPACE_ADMIN_PASSWORD:-}
+      POSTGRES_APP_USER: ${POSTGRES_APP_USER:-workspace_app}
       POSTGRES_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:?Set POSTGRES_APP_PASSWORD in .env}
-      POSTGRES_MIGRATION_USER: ${POSTGRES_MIGRATION_USER:-starter_migrator}
+      POSTGRES_MIGRATION_USER: ${POSTGRES_MIGRATION_USER:-workspace_migrator}
       POSTGRES_MIGRATION_PASSWORD: ${POSTGRES_MIGRATION_PASSWORD:?Set POSTGRES_MIGRATION_PASSWORD in .env}
     depends_on:
       postgres:
@@ -47,7 +49,7 @@ services:
     security_opt: [no-new-privileges:true]
 
   frontend:
-    image: ${STARTER_FRONTEND_IMAGE:-${COMPOSE_PROJECT_NAME}-frontend:local}
+    image: ${WORKSPACE_FRONTEND_IMAGE:-${STARTER_FRONTEND_IMAGE:-${COMPOSE_PROJECT_NAME}-frontend:local}}
     build: ./frontend
     depends_on: [backend]
     ports:
@@ -61,13 +63,13 @@ services:
         bind:
           create_host_path: false
       - type: bind
-        source: ${STARTER_TLS_DIR:-./frontend/.tls}/localhost.pem
+        source: ${WORKSPACE_TLS_DIR:-${STARTER_TLS_DIR:-./frontend/.tls}}/localhost.pem
         target: /etc/nginx/tls/localhost.pem
         read_only: true
         bind:
           create_host_path: false
       - type: bind
-        source: ${STARTER_TLS_DIR:-./frontend/.tls}/localhost-key.pem
+        source: ${WORKSPACE_TLS_DIR:-${STARTER_TLS_DIR:-./frontend/.tls}}/localhost-key.pem
         target: /etc/nginx/tls/localhost-key.pem
         read_only: true
         bind:

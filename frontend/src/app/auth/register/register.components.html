@@ -1,0 +1,106 @@
+<main class="auth-form">
+  <section class="auth-form__card" aria-labelledby="register-title">
+    <div class="auth-form__brand">
+      <span class="auth-form__mark" aria-hidden="true">W</span>
+      Workspace
+    </div>
+
+    <h1 id="register-title" class="auth-form__title">Create an account</h1>
+
+    <form class="auth-form__form" method="post" novalidate (submit)="register($event)">
+      <div class="auth-form__field">
+        @let nameInvalid =
+          registrationForm.fullName().touched() && registrationForm.fullName().invalid();
+        <label class="auth-form__label" for="register-name">Full name</label>
+        <input
+          id="register-name"
+          class="auth-form__input"
+          [formField]="registrationForm.fullName"
+          [attr.aria-invalid]="nameInvalid"
+          [attr.aria-describedby]="nameInvalid ? 'register-name-error' : null"
+          type="text"
+          autocomplete="name"
+        />
+        @if (nameInvalid) {
+          <p id="register-name-error" class="auth-form__error" role="alert">
+            {{ registrationForm.fullName().errors()[0]?.message }}
+          </p>
+        }
+      </div>
+
+      <div class="auth-form__field">
+        @let emailInvalid =
+          registrationForm.email().touched() && registrationForm.email().invalid();
+        <label class="auth-form__label" for="register-email">Email</label>
+        <input
+          id="register-email"
+          class="auth-form__input"
+          [formField]="registrationForm.email"
+          [attr.aria-invalid]="emailInvalid"
+          [attr.aria-describedby]="emailInvalid ? 'register-email-error' : null"
+          type="email"
+          autocomplete="email"
+          autocapitalize="none"
+          spellcheck="false"
+        />
+        @if (emailInvalid) {
+          <p id="register-email-error" class="auth-form__error" role="alert">
+            {{ registrationForm.email().errors()[0]?.message }}
+          </p>
+        }
+      </div>
+
+      <div class="auth-form__field">
+        @let passwordInvalid =
+          registrationForm.password().touched() && registrationForm.password().invalid();
+        <label class="auth-form__label" for="register-password">Password</label>
+        <div class="auth-form__password">
+          <input
+            id="register-password"
+            class="auth-form__input auth-form__input--password"
+            [formField]="registrationForm.password"
+            [attr.aria-invalid]="passwordInvalid"
+            [attr.aria-describedby]="
+              passwordInvalid ? 'register-password-error' : 'register-password-hint'
+            "
+            [type]="passwordVisible() ? 'text' : 'password'"
+            autocomplete="new-password"
+          />
+          <button
+            class="auth-form__visibility"
+            type="button"
+            aria-controls="register-password"
+            (click)="passwordVisible.set(!passwordVisible())"
+          >
+            {{ passwordVisible() ? 'Hide password' : 'Show password' }}
+          </button>
+        </div>
+        @if (passwordInvalid) {
+          <p id="register-password-error" class="auth-form__error" role="alert">
+            {{ registrationForm.password().errors()[0]?.message }}
+          </p>
+        } @else {
+          <p id="register-password-hint" class="auth-form__hint">
+            Use 10 to 128 characters, including at least one special character.
+          </p>
+        }
+      </div>
+
+      @if (errorMessage()) {
+        <p class="auth-form__error" role="alert">{{ errorMessage() }}</p>
+      }
+
+      <button
+        class="auth-form__button auth-form__button--primary"
+        type="submit"
+        [disabled]="registrationForm().submitting()"
+      >
+        {{ registrationForm().submitting() ? 'Creating account…' : 'Sign up' }}
+      </button>
+    </form>
+
+    <p class="auth-form__footer">
+      Already have an account? <a class="auth-form__link" routerLink="/login">Sign in</a>
+    </p>
+  </section>
+</main>

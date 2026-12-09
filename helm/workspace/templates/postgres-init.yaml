@@ -3,5 +3,5 @@ kind: ConfigMap
 metadata:
   name: {{ .Release.Name }}-postgres-init
 data:
-  10-starter-roles.sh: |
+  10-workspace-roles.sh: |
     {{- required "Pass --set-file postgres.initScript=backend/postgres-roles.sh" .Values.postgres.initScript | nindent 4 }}

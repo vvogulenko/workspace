@@ -1,1 +1,88 @@
-<p>login works!</p>
+<main class="auth-form">
+  <section class="auth-form__card" aria-labelledby="login-title">
+    <div class="auth-form__brand">
+      <span class="auth-form__mark" aria-hidden="true">W</span>
+      Workspace
+    </div>
+
+    <h1 id="login-title" class="auth-form__title">Sign in</h1>
+
+    <form class="auth-form__form" method="post" novalidate (submit)="signIn($event)">
+      <div class="auth-form__field">
+        <label class="auth-form__label" for="login-email">Email</label>
+        <input
+          id="login-email"
+          class="auth-form__input"
+          [formField]="loginForm.email"
+          [attr.aria-invalid]="loginForm.email().touched() && loginForm.email().invalid()"
+          [attr.aria-describedby]="
+            loginForm.email().touched() && loginForm.email().invalid() ? 'login-email-error' : null
+          "
+          type="email"
+          autocomplete="username"
+          autocapitalize="none"
+          spellcheck="false"
+        />
+        @if (loginForm.email().touched() && loginForm.email().invalid()) {
+          <p id="login-email-error" class="auth-form__error" role="alert">
+            {{ loginForm.email().errors()[0]?.message }}
+          </p>
+        }
+      </div>
+
+      <div class="auth-form__field">
+        <label class="auth-form__label" for="login-password">Password</label>
+        <div class="auth-form__password">
+          <input
+            id="login-password"
+            class="auth-form__input auth-form__input--password"
+            [formField]="loginForm.password"
+            [attr.aria-invalid]="loginForm.password().touched() && loginForm.password().invalid()"
+            [attr.aria-describedby]="
+              loginForm.password().touched() && loginForm.password().invalid()
+                ? 'login-password-error'
+                : null
+            "
+            [type]="passwordVisible() ? 'text' : 'password'"
+            autocomplete="current-password"
+          />
+          <button
+            class="auth-form__visibility"
+            type="button"
+            aria-controls="login-password"
+            (click)="passwordVisible.set(!passwordVisible())"
+          >
+            {{ passwordVisible() ? 'Hide password' : 'Show password' }}
+          </button>
+        </div>
+        @if (loginForm.password().touched() && loginForm.password().invalid()) {
+          <p id="login-password-error" class="auth-form__error" role="alert">
+            {{ loginForm.password().errors()[0]?.message }}
+          </p>
+        }
+      </div>
+
+      @if (errorMessage()) {
+        <p class="auth-form__error" role="alert">{{ errorMessage() }}</p>
+      }
+
+      <button
+        class="auth-form__button auth-form__button--primary"
+        type="submit"
+        [disabled]="loginForm().submitting()"
+      >
+        {{ loginForm().submitting() ? 'Signing in…' : 'Sign in' }}
+      </button>
+    </form>
+
+    <div class="auth-form__divider" aria-hidden="true">or</div>
+
+    <button class="auth-form__button auth-form__button--google" type="button" disabled>
+      Continue with Google
+    </button>
+
+    <p class="auth-form__footer">
+      New to Workspace? <a class="auth-form__link" routerLink="/register">Sign up</a>
+    </p>
+  </section>
+</main>
