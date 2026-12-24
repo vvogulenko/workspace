@@ -21,10 +21,6 @@ export interface RegistrationRequest {
 export class AuthApiService {
   private readonly http = inject(HttpClient);
 
-  getCsrfToken(): Observable<void> {
-    return this.http.get<void>(API_ENDPOINTS.auth.csrf);
-  }
-
   login(email: string, password: string): Observable<AuthenticatedUser> {
     return this.http.post<AuthenticatedUser>(API_ENDPOINTS.auth.login, { email, password });
   }

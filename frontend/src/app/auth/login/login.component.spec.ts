@@ -1,8 +1,9 @@
-import { provideHttpClient } from '@angular/common/http';
+import { HttpXsrfTokenExtractor, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { csrfInterceptor } from '../../csrf.interceptor';
 import { AuthSessionStore } from '../store/auth-session.store';
 import { LoginComponent } from './login.component';
 
@@ -15,12 +16,13 @@ describe('LoginComponent', () => {
     await TestBed.configureTestingModule({
       imports: [LoginComponent],
       providers: [
-        provideHttpClient(),
+        provideHttpClient(withInterceptors([csrfInterceptor])),
         provideHttpClientTesting(),
         provideRouter([]),
       ],
     }).compileComponents();
 
+    vi.spyOn(TestBed.inject(HttpXsrfTokenExtractor), 'getToken').mockReturnValue(null);
     router = TestBed.inject(Router);
     vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
     fixture = TestBed.createComponent(LoginComponent);
@@ -65,8 +67,10 @@ describe('LoginComponent', () => {
     const page: HTMLElement = fixture.nativeElement;
     expect(page.querySelector<HTMLButtonElement>('[type="submit"]')!.disabled).toBe(true);
 
+    vi.mocked(TestBed.inject(HttpXsrfTokenExtractor).getToken).mockReturnValue('csrf-token');
     csrf.flush(null, { status: 204, statusText: 'No Content' });
     const login = http.expectOne({ method: 'POST', url: '/api/v1/auth/login' });
+    expect(login.request.headers.get('X-XSRF-TOKEN')).toBe('csrf-token');
     expect(login.request.body).toEqual({
       email: 'alex@example.test',
       password: 'example-password',
@@ -87,6 +91,7 @@ describe('LoginComponent', () => {
 
   it('shows a rejected login and enables submission again', async () => {
     submitForm();
+    vi.mocked(TestBed.inject(HttpXsrfTokenExtractor).getToken).mockReturnValue('csrf-token');
     http.expectOne('/api/v1/auth/csrf').flush(null, { status: 204, statusText: 'No Content' });
     http.expectOne('/api/v1/auth/login').flush(null, { status: 401, statusText: 'Unauthorized' });
     await fixture.whenStable();

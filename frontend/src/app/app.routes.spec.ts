@@ -1,4 +1,4 @@
-import { provideHttpClient } from '@angular/common/http';
+import { HttpXsrfTokenExtractor, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
@@ -6,13 +6,21 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { describe, expect, it, vi } from 'vitest';
 import { routes } from './app.routes';
 import { AuthSessionStore } from './auth/store/auth-session.store';
+import { csrfInterceptor } from './csrf.interceptor';
 
 describe('Workspace routes', () => {
   it('registers from the public sign-up route and returns to sign-in without a session', async () => {
     TestBed.configureTestingModule({
-      providers: [provideRouter(routes), provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideRouter(routes),
+        provideHttpClient(withInterceptors([csrfInterceptor])),
+        provideHttpClientTesting(),
+      ],
     });
     const http = TestBed.inject(HttpTestingController);
+    const token = vi
+      .spyOn(TestBed.inject(HttpXsrfTokenExtractor), 'getToken')
+      .mockReturnValue(null);
     const harness = await RouterTestingHarness.create('/login');
     const signUp =
       harness.routeNativeElement?.querySelector<HTMLAnchorElement>('a[href="/register"]');
@@ -38,21 +46,22 @@ describe('Workspace routes', () => {
     }
     const submit = () => form!.dispatchEvent(new Event('submit', { cancelable: true }));
     const register = () => {
-      http.expectOne({ method: 'GET', url: '/api/v1/auth/csrf' }).flush(null, {
-        status: 204,
-        statusText: 'No Content',
-      });
       const request = http.expectOne({ method: 'POST', url: '/api/v1/auth/register' });
       expect(request.request.body).toEqual(details);
+      expect(request.request.headers.get('X-XSRF-TOKEN')).toBe('csrf-token');
       return request;
     };
 
     submit();
+    const csrf = http.expectOne({ method: 'GET', url: '/api/v1/auth/csrf' });
+    token.mockReturnValue('csrf-token');
+    csrf.flush(null, { status: 204, statusText: 'No Content' });
     register().flush(null, { status: 409, statusText: 'Conflict' });
     await harness.fixture.whenStable();
     expect(form?.querySelector('[role="alert"]')?.textContent).toContain('already exists');
 
     submit();
+    http.expectNone('/api/v1/auth/csrf');
     register().flush(
       {
         fullName: details.fullName,
