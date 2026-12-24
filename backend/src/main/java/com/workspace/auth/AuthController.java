@@ -22,7 +22,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.session.SessionAuthenticationStrategy;
 import org.springframework.security.web.context.SecurityContextRepository;
-import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -32,7 +31,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/v1/auth")
+@RequestMapping("/api/v1")
 class AuthController {
   private final AuthenticationManager authentication;
   private final SessionAuthenticationStrategy sessions;
@@ -53,13 +52,14 @@ class AuthController {
     this.registration = registration;
   }
 
-  @GetMapping("/csrf")
-  ResponseEntity<Void> csrf(CsrfToken token) {
-    token.getToken();
-    return ResponseEntity.noContent().cacheControl(CacheControl.noStore()).build();
+  @GetMapping("/bootstrap")
+  ResponseEntity<BootstrapResponse> bootstrap(Authentication current, HttpServletRequest request) {
+    return ResponseEntity.ok()
+        .cacheControl(CacheControl.noStore())
+        .body(new BootstrapResponse(currentProfile(current, request)));
   }
 
-  @PostMapping(path = "/register", consumes = MediaType.APPLICATION_JSON_VALUE)
+  @PostMapping(path = "/auth/register", consumes = MediaType.APPLICATION_JSON_VALUE)
   ResponseEntity<?> register(
       @Valid @RequestBody RegistrationRequest input, HttpServletRequest request) {
     var email = AccountRegistration.normalizeEmail(input.email());
@@ -78,7 +78,7 @@ class AuthController {
         .body(new UserProfile(id.get(), email, fullName, role, null));
   }
 
-  @PostMapping(path = "/login", consumes = MediaType.APPLICATION_JSON_VALUE)
+  @PostMapping(path = "/auth/login", consumes = MediaType.APPLICATION_JSON_VALUE)
   ResponseEntity<?> login(
       @Valid @RequestBody LoginRequest credentials,
       HttpServletRequest request,
@@ -105,11 +105,23 @@ class AuthController {
     context.setAuthentication(result);
     SecurityContextHolder.setContext(context);
     contexts.saveContext(context, request, response);
-    return profile(account);
+    return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(profile(account));
   }
 
-  @GetMapping("/user")
+  @GetMapping("/auth/user")
   ResponseEntity<?> user(Authentication current, HttpServletRequest request) {
+    var user = currentProfile(current, request);
+    if (user == null) {
+      return problem(
+          request, HttpStatus.UNAUTHORIZED, "UNAUTHENTICATED", "A valid session is required.");
+    }
+    return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(user);
+  }
+
+  private UserProfile currentProfile(Authentication current, HttpServletRequest request) {
+    if (current == null) {
+      return null;
+    }
     var account = activeAccount(current);
     if (account == null) {
       var session = request.getSession(false);
@@ -117,8 +129,7 @@ class AuthController {
         session.invalidate();
       }
       SecurityContextHolder.clearContext();
-      return problem(
-          request, HttpStatus.UNAUTHORIZED, "UNAUTHENTICATED", "A valid session is required.");
+      return null;
     }
     return profile(account);
   }
@@ -139,15 +150,13 @@ class AuthController {
         .orElse(null);
   }
 
-  private static ResponseEntity<UserProfile> profile(UserAccount account) {
-    var profile =
-        new UserProfile(
-            account.getId(),
-            account.getEmail(),
-            account.getFullName(),
-            account.getRole(),
-            account.getAvatarUrl());
-    return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(profile);
+  private static UserProfile profile(UserAccount account) {
+    return new UserProfile(
+        account.getId(),
+        account.getEmail(),
+        account.getFullName(),
+        account.getRole(),
+        account.getAvatarUrl());
   }
 
   private static ResponseEntity<ProblemDetail> problem(
@@ -157,6 +166,8 @@ class AuthController {
         .contentType(MediaType.APPLICATION_PROBLEM_JSON)
         .body(AuthProblems.body(request, status, code, detail));
   }
+
+  record BootstrapResponse(UserProfile user) {}
 
   record LoginRequest(
       @NotBlank @Email @Size(max = 254) String email,

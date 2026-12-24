@@ -1,1 +1,9 @@
-<router-outlet />
+@if (bootstrap.state() === 'ready') {
+  <router-outlet />
+} @else if (bootstrap.state() === 'error') {
+  <main>
+    <h1>Workspace could not start</h1>
+    <p role="alert">Check your connection and reload this page.</p>
+    <button type="button" (click)="reload()">Reload</button>
+  </main>
+}

@@ -42,6 +42,22 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+    # The JRE image has Bash but no curl. Wait for an HTTP response from Spring.
+    healthcheck:
+      test:
+        - CMD
+        - /usr/bin/bash
+        - -ec
+        - |
+          exec 3<>/dev/tcp/127.0.0.1/8080
+          printf 'GET /api/v1/bootstrap HTTP/1.0\r\n\r\n' >&3
+          read -r protocol status rest <&3
+          test "$$status" = 200
+      interval: 30s
+      start_interval: 2s
+      start_period: 60s
+      timeout: 5s
+      retries: 3
     networks: [default, database]
     read_only: true
     tmpfs: [/tmp]
@@ -51,7 +67,9 @@ services:
   frontend:
     image: ${WORKSPACE_FRONTEND_IMAGE:-${STARTER_FRONTEND_IMAGE:-${COMPOSE_PROJECT_NAME}-frontend:local}}
     build: ./frontend
-    depends_on: [backend]
+    depends_on:
+      backend:
+        condition: service_healthy
     ports:
       - '127.0.0.1:${FRONTEND_PORT:-8081}:8443'
     # Mount TLS material at runtime to keep local keys out of the image.

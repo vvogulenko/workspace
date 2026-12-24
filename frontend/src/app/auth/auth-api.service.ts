@@ -28,8 +28,4 @@ export class AuthApiService {
   register(request: RegistrationRequest): Observable<AuthenticatedUser> {
     return this.http.post<AuthenticatedUser>(API_ENDPOINTS.auth.register, request);
   }
-
-  getUser(): Observable<AuthenticatedUser> {
-    return this.http.get<AuthenticatedUser>(API_ENDPOINTS.auth.user);
-  }
 }

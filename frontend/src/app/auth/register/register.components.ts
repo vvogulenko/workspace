@@ -23,7 +23,7 @@ import { AuthSessionService } from '../auth-session.service';
   templateUrl: './register.components.html',
 })
 export class RegisterComponent {
-  private readonly session = inject(AuthSessionService);
+  protected readonly session = inject(AuthSessionService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly details = signal({ fullName: '', email: '', password: '' });
@@ -47,7 +47,7 @@ export class RegisterComponent {
 
   protected async register(event: SubmitEvent): Promise<void> {
     event.preventDefault();
-    if (this.registrationForm().submitting()) {
+    if (this.session.needsReload() || this.registrationForm().submitting()) {
       return;
     }
 

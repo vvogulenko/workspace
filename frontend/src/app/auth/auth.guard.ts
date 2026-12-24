@@ -1,13 +1,10 @@
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import type { CanActivateFn } from '@angular/router';
-import { map } from 'rxjs';
-import { AuthSessionService } from './auth-session.service';
+import { AuthSessionStore } from './store/auth-session.store';
 
 export const isAuthenticated: CanActivateFn = () => {
-  const session = inject(AuthSessionService);
+  const session = inject(AuthSessionStore);
   const router = inject(Router);
-  return session
-    .restoreSession()
-    .pipe(map((authenticated) => (authenticated ? true : router.parseUrl('/login'))));
+  return session.isAuthenticated() ? true : router.parseUrl('/login');
 };

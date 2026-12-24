@@ -25,6 +25,7 @@ import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfAuthenticationStrategy;
 import org.springframework.security.web.csrf.CsrfException;
+import org.springframework.security.web.csrf.XorCsrfTokenRequestAttributeHandler;
 
 @Configuration(proxyBeanMethods = false)
 class SecurityConfiguration {
@@ -59,10 +60,14 @@ class SecurityConfiguration {
 
   @Bean
   SessionAuthenticationStrategy loginSessionStrategy(CookieCsrfTokenRepository csrfTokens) {
+    // JSON login runs outside the authentication filters configured by csrf.spa().
+    // Resolve the deferred replacement token before the login response is committed.
+    var handler = new XorCsrfTokenRequestAttributeHandler();
+    handler.setCsrfRequestAttributeName(null);
+    var rotate = new CsrfAuthenticationStrategy(csrfTokens);
+    rotate.setRequestHandler(handler);
     return new CompositeSessionAuthenticationStrategy(
-        List.of(
-            new ChangeSessionIdAuthenticationStrategy(),
-            new CsrfAuthenticationStrategy(csrfTokens)));
+        List.of(new ChangeSessionIdAuthenticationStrategy(), rotate));
   }
 
   @Bean
@@ -79,7 +84,7 @@ class SecurityConfiguration {
         .authorizeHttpRequests(
             requests ->
                 requests
-                    .requestMatchers(HttpMethod.GET, "/api/v1/auth/csrf")
+                    .requestMatchers(HttpMethod.GET, "/api/v1/bootstrap")
                     .permitAll()
                     .requestMatchers(HttpMethod.POST, "/api/v1/auth/login", "/api/v1/auth/register")
                     .permitAll()

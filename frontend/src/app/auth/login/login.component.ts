@@ -14,7 +14,7 @@ import { AuthSessionService } from '../auth-session.service';
   templateUrl: './login.component.html',
 })
 export class LoginComponent {
-  private readonly session = inject(AuthSessionService);
+  protected readonly session = inject(AuthSessionService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly credentials = signal({ email: '', password: '' });
@@ -29,7 +29,7 @@ export class LoginComponent {
 
   protected async signIn(event: SubmitEvent): Promise<void> {
     event.preventDefault();
-    if (this.loginForm().submitting()) {
+    if (this.session.needsReload() || this.loginForm().submitting()) {
       return;
     }
 

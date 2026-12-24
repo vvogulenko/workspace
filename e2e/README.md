@@ -22,3 +22,12 @@ npm.cmd --prefix e2e test
 ```
 
 Add scenarios in [tests/](tests/). The [smoke test](tests/stack.spec.ts) opens Angular and checks that `/api` reaches Spring. Run `npm.cmd --prefix e2e run typecheck` to check the test types.
+
+The [authentication tests](tests/auth.spec.ts) register a unique test account in the target database on each run. Use a development or CI database. They check real browser cookies, CSRF rotation, session restoration and recovery from bootstrap failures. Only the dedicated outage scenario intercepts bootstrap.
+
+To repeat the suite through the [Angular development proxy](../frontend/README.md#run-with-live-reload), start the dev server, wait for the build to settle and run in another terminal.
+
+```powershell
+$env:E2E_BASE_URL = 'https://localhost:4200'
+npm.cmd --prefix e2e test
+```

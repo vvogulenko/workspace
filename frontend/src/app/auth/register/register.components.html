@@ -86,14 +86,17 @@
         }
       </div>
 
-      @if (errorMessage()) {
+      @if (session.needsReload()) {
+        <p class="auth-form__error" role="alert">Reload the page to refresh your security token.</p>
+        <button type="button" (click)="session.reload()">Reload</button>
+      } @else if (errorMessage()) {
         <p class="auth-form__error" role="alert">{{ errorMessage() }}</p>
       }
 
       <button
         class="auth-form__button auth-form__button--primary"
         type="submit"
-        [disabled]="registrationForm().submitting()"
+        [disabled]="session.needsReload() || registrationForm().submitting()"
       >
         {{ registrationForm().submitting() ? 'Creating account…' : 'Sign up' }}
       </button>

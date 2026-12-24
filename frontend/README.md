@@ -17,7 +17,7 @@ Open [https://localhost:4200](https://localhost:4200/). The dev server forwards 
 
 ### Preview the UI over HTTP
 
-Run Angular with live reload for frontend-only work.
+This command starts the HTTP dev server without an API proxy. Normal application initialization requires the HTTPS workflow above.
 
 ```powershell
 npm.cmd --prefix frontend run start:http
@@ -25,11 +25,15 @@ npm.cmd --prefix frontend run start:http
 
 Open [http://localhost:4200](http://localhost:4200/). This mode needs no localhost certificate and disables the API proxy.
 
-## Authentication state
+## Application startup
 
-`AuthSessionStore` keeps the current user in memory as `AuthenticatedUser | null`. The `isAuthenticated` signal derives from whether a user is present. The route guard checks the session through `GET /api/v1/auth/user`. Use `setUser(user)` after the server confirms the session and `setUser(null)` to clear it.
+Angular waits for one same-origin `GET /api/v1/bootstrap` in `provideAppInitializer`. The [backend contract](../backend/README.md#authentication-endpoints) supplies the profile and CSRF cookie. `AuthSessionStore` holds the user in memory. The guard reads the initialized store and redirects anonymous users to `/login`. A successful login updates the store. Registration leaves the user signed out.
 
-Keep request progress and errors in the session-check flow. A missing user in the store can also mean the initial check has yet to finish, so the route guard must wait for the server's response.
+A network error, timeout, invalid response or server error shows a Reload action before initial navigation. Reload preserves the original URL. An expired session becomes anonymous on bootstrap. The auth service clears the user on `401 UNAUTHENTICATED`. Backend authorization remains authoritative.
+
+Use relative API URLs with Angular HttpClient. Built-in XSRF support copies the current cookie into the request header automatically. After `403 INVALID_CSRF_TOKEN`, reload and submit again explicitly. Failed mutations are never replayed.
+
+Development builds omit the bootstrap timeout so you can pause in Spring. The local Compose Nginx configuration allows 30 minutes between upstream reads. Other proxies and network failures can still interrupt debugging. Production builds use a 10-second HttpClient timeout for bootstrap, including locally served production bundles.
 
 ## Test and build
 
@@ -38,4 +42,4 @@ npm.cmd --prefix frontend test
 npm.cmd --prefix frontend run build
 ```
 
-Add unit tests next to the code they cover. See [home.spec.ts](src/app/home.spec.ts). The production build goes to `frontend/dist/app/browser/`.
+Add unit tests next to the code they cover. The production build goes to `frontend/dist/app/browser/`.

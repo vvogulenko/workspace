@@ -1,26 +1,31 @@
-import { HttpXsrfTokenExtractor, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, afterEach, expect, it, vi } from 'vitest';
 import { routes } from './app.routes';
 import { AuthSessionStore } from './auth/store/auth-session.store';
-import { csrfInterceptor } from './csrf.interceptor';
 
 describe('Workspace routes', () => {
+  afterEach(() => {
+    document.cookie = 'XSRF-TOKEN=; Max-Age=0; path=/';
+  });
+
+  it('redirects anonymous users without loading the session again', async () => {
+    TestBed.configureTestingModule({
+      providers: [provideRouter(routes), provideHttpClient(), provideHttpClientTesting()],
+    });
+    await RouterTestingHarness.create('/dashboard');
+    expect(TestBed.inject(Router).url).toBe('/login');
+    TestBed.inject(HttpTestingController).verify();
+  });
   it('registers from the public sign-up route and returns to sign-in without a session', async () => {
     TestBed.configureTestingModule({
-      providers: [
-        provideRouter(routes),
-        provideHttpClient(withInterceptors([csrfInterceptor])),
-        provideHttpClientTesting(),
-      ],
+      providers: [provideRouter(routes), provideHttpClient(), provideHttpClientTesting()],
     });
     const http = TestBed.inject(HttpTestingController);
-    const token = vi
-      .spyOn(TestBed.inject(HttpXsrfTokenExtractor), 'getToken')
-      .mockReturnValue(null);
+    document.cookie = 'XSRF-TOKEN=csrf-token; path=/';
     const harness = await RouterTestingHarness.create('/login');
     const signUp =
       harness.routeNativeElement?.querySelector<HTMLAnchorElement>('a[href="/register"]');
@@ -53,9 +58,6 @@ describe('Workspace routes', () => {
     };
 
     submit();
-    const csrf = http.expectOne({ method: 'GET', url: '/api/v1/auth/csrf' });
-    token.mockReturnValue('csrf-token');
-    csrf.flush(null, { status: 204, statusText: 'No Content' });
     register().flush(null, { status: 409, statusText: 'Conflict' });
     await harness.fixture.whenStable();
     expect(form?.querySelector('[role="alert"]')?.textContent).toContain('already exists');
@@ -67,7 +69,7 @@ describe('Workspace routes', () => {
         fullName: details.fullName,
         email: details.email,
         id: '550e8400-e29b-41d4-a716-446655440000',
-        role: 'EMPLOYEE',
+        role: 'EMPLOYEE' as const,
         avatarUrl: null,
       },
       { status: 201, statusText: 'Created' },
@@ -82,19 +84,15 @@ describe('Workspace routes', () => {
       providers: [provideRouter(routes), provideHttpClient(), provideHttpClientTesting()],
     });
     const http = TestBed.inject(HttpTestingController);
-    const navigation = RouterTestingHarness.create(url);
-    const request = await vi.waitFor(() =>
-      http.expectOne({ method: 'GET', url: '/api/v1/auth/user' }),
-    );
     const user = {
       id: '550e8400-e29b-41d4-a716-446655440000',
       email: 'alex@example.test',
       fullName: 'Alex Morgan',
-      role: 'EMPLOYEE',
+      role: 'EMPLOYEE' as const,
       avatarUrl: null,
     };
-    request.flush(user);
-    const harness = await navigation;
+    TestBed.inject(AuthSessionStore).setUser(user);
+    const harness = await RouterTestingHarness.create(url);
     http.verify();
     const layout = harness.routeNativeElement;
 
